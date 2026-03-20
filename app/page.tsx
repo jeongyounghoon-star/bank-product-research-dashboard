@@ -18,6 +18,7 @@ function calcStats(rates: number[]) {
   };
 }
 
+
 export default function DashboardPage() {
   const [deposits, setDeposits] = useState<DepositProduct[]>([]);
   const [loans, setLoans] = useState<LoanProduct[]>([]);
@@ -67,9 +68,9 @@ export default function DashboardPage() {
 
   const cards = [
     { label: '수신상품 수', value: deposits.length, sub: `최고금리 평균 ${depositStats.avgRate}%`, href: '/deposits' },
-    { label: '개인사업자대출 상품', value: loans.length, sub: `최저금리 평균 ${loanStats.avgRate}%`, href: '/loans' },
-    { label: '참여 금융기관', value: new Set([...deposits, ...loans].map((p) => p.institutionName)).size, sub: '은행 + 캐피탈', href: '/deposits' },
-    { label: '수동 입력 상품', value: [...deposits, ...loans].filter((p) => p.source === 'manual').length, sub: '직접 입력한 상품', href: '/admin' },
+    { label: '개인사업자대출 상품', value: loans.filter(l => l.source !== 'manual').length, sub: `최저금리 평균 ${loanStats.avgRate}%`, href: '/loans' },
+    { label: '참여 금융기관', value: new Set([...deposits, ...loans].map((p) => p.institutionName)).size, sub: '은행 + 캐피탈 + 저축은행', href: '/deposits' },
+    { label: '개인대출 상품', value: loans.filter(l => l.source === 'fss_api' && l.loanTarget?.includes('개인')).length, sub: 'FSS 저축은행·카드사 신용대출', href: '/personal-loans' },
   ];
 
   return (

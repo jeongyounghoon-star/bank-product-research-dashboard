@@ -8,12 +8,18 @@ export default function DepositsPage() {
   const [products, setProducts] = useState<DepositProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [fetchedAt, setFetchedAt] = useState('');
   const [view, setView] = useState<'table' | 'chart'>('table');
 
   useEffect(() => {
     fetch('/api/deposits')
       .then((r) => r.json())
-      .then((d) => setProducts(d.data ?? []))
+      .then((d) => {
+        setProducts(d.data ?? []);
+        // 가장 최근 updatedAt (FSS 조회 시각)
+        const times = (d.data ?? []).map((p: DepositProduct) => p.updatedAt).filter(Boolean);
+        if (times.length) setFetchedAt(times[0].slice(0, 10));
+      })
       .catch((e) => setError(String(e)))
       .finally(() => setLoading(false));
   }, []);
@@ -53,6 +59,16 @@ export default function DepositsPage() {
           </button>
         </div>
       </div>
+
+      {/* 스크래핑 기준일 */}
+      {!loading && products.length > 0 && fetchedAt && (
+        <div className="flex items-center gap-2 mb-4 text-xs text-gray-500 bg-gray-50 border rounded-lg px-3 py-2 w-fit">
+          <span className="text-green-500">●</span>
+          <span>FSS API 조회일: <strong className="text-gray-700">{fetchedAt}</strong></span>
+          <span className="text-gray-300">|</span>
+          <span>출처: 금감원 금융상품통합비교공시 (finlife.fss.or.kr)</span>
+        </div>
+      )}
 
       {/* 요약 */}
       {!loading && products.length > 0 && (

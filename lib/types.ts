@@ -1,5 +1,5 @@
 // 금융기관 구분
-export type InstitutionType = 'bank' | 'capital' | 'savings_bank' | 'insurance';
+export type InstitutionType = 'bank' | 'capital' | 'savings_bank' | 'insurance' | 'government';
 
 export interface Institution {
   code: string;
@@ -16,7 +16,8 @@ export interface BaseProduct {
   institutionType: InstitutionType;
   productName: string;
   productCode?: string;
-  source: 'fss_api' | 'kfb_scrape' | 'crefia_scrape' | 'manual';
+  source: 'fss_api' | 'kfb_scrape' | 'crefia_scrape' | 'manual' | 'hana_scrape' | 'daishin_scrape' | 'knrec_scrape' | 'knrec_partner';
+  sourceUrl?: string;   // 상품 공시 원본 URL (하이퍼링크용)
   updatedAt: string;
 }
 
@@ -65,6 +66,44 @@ export interface LoanProduct extends BaseProduct {
 }
 
 export type Product = DepositProduct | LoanProduct;
+
+// 태양광·신재생에너지 대출 상품
+export type SolarSource = 'hana_scrape' | 'daishin_scrape' | 'knrec_scrape' | 'knrec_partner';
+
+export interface SolarLoanProduct {
+  id: string;
+  institutionCode: string;
+  institutionName: string;
+  institutionType: InstitutionType;
+  productName: string;
+  source: SolarSource;
+  sourceUrl: string;
+  updatedAt: string;       // 데이터 기준일 (페이지에서 파싱하거나 스크래핑 시각)
+  category: 'loan';
+  loanTarget: string;
+  loanType: LoanType;
+  loanPurpose: string;
+  minRate: number | null;
+  maxRate: number | null;
+  avgRate: number | null;
+  features?: string;
+}
+
+export interface SolarSourceMeta {
+  count: number;
+  status: 'success' | 'failed' | 'manual';
+  lastUpdated: string;
+}
+
+export interface SolarLoansResponse {
+  success: boolean;
+  data: SolarLoanProduct[];
+  meta: {
+    total: number;
+    scrapedAt: string;
+    sources: Record<string, SolarSourceMeta>;
+  };
+}
 
 // 수동입력 상품
 export interface ManualProduct extends BaseProduct {

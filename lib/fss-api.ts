@@ -104,6 +104,7 @@ async function fetchDeposits(endpoint: string, topFinGrpNo: string): Promise<Dep
       const allBasic = options.map((o) => o.basicRate).filter((r) => r > 0);
       const allMax = options.map((o) => o.maxRate).filter((r) => r > 0);
 
+      const detailUrl = `https://finlife.fss.or.kr/consumer/products/${endpoint.includes('saving') ? 'saving' : 'deposit'}ProductDetail.do?fin_co_no=${item.fin_co_no}&fin_prdt_cd=${encodeURIComponent(item.fin_prdt_cd)}&topFinGrpNo=${topFinGrpNo}&pageNo=1`;
       return {
         id: `fss_${topFinGrpNo}_${item.fin_co_no}_${item.fin_prdt_cd}`,
         institutionCode: item.fin_co_no,
@@ -112,6 +113,7 @@ async function fetchDeposits(endpoint: string, topFinGrpNo: string): Promise<Dep
         productName: item.fin_prdt_nm,
         productCode: item.fin_prdt_cd,
         source: 'fss_api',
+        sourceUrl: detailUrl,
         updatedAt: new Date().toISOString(),
         category: 'deposit',
         depositType,

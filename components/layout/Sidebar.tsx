@@ -5,9 +5,11 @@ import { useState } from 'react';
 
 const nav = [
   { href: '/', label: '대시보드', icon: '📊' },
+  { href: '/market', label: '시장환경 분석', icon: '🌐' },
+  { href: '/analysis', label: '시장분석', icon: '📈' },
   { href: '/deposits', label: '수신상품', icon: '💰' },
+  { href: '/personal-loans', label: '개인대출', icon: '👤' },
   { href: '/loans', label: '개인사업자대출', icon: '🏦' },
-  { href: '/admin', label: '상품 관리', icon: '✏️' },
 ];
 
 export default function Sidebar() {

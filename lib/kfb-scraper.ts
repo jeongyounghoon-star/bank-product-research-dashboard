@@ -16,6 +16,42 @@ const BASE_URL = 'https://portal.kfb.or.kr';
 const PAGE_URL = `${BASE_URL}/compare/loan_snmindustry.php`;
 const RESULT_URL = `${BASE_URL}/compare/loan_snmindustry_search_result.php`;
 
+/** 은행별 개인사업자대출 공시 페이지 URL (미등록 시 KFB 포털로 fallback) */
+const BANK_LOAN_URL: Record<string, string> = {
+  'KB국민은행':    'https://obank.kbstar.com/quics?page=C106474',
+  '국민은행':      'https://obank.kbstar.com/quics?page=C106474',
+  '신한은행':      'https://bank.shinhan.com/rib/easy/index.jsp#231010000000',
+  '우리은행':      'https://www.wooribank.com/wb/WONP-WBLN0080',
+  'KEB하나은행':   'https://www.kebhana.com/cont/mall/mall08/mall0803/index.do',
+  '하나은행':      'https://www.kebhana.com/cont/mall/mall08/mall0803/index.do',
+  'NH농협은행':    'https://banking.nonghyup.com/nhbank.html',
+  '농협은행':      'https://banking.nonghyup.com/nhbank.html',
+  'IBK기업은행':   'https://www.ibk.co.kr/index.jsp',
+  '기업은행':      'https://www.ibk.co.kr/index.jsp',
+  'Sh수협은행':    'https://www.suhyup-bank.com/ib20/mnu/LFMBA010002',
+  '수협은행':      'https://www.suhyup-bank.com/ib20/mnu/LFMBA010002',
+  'SC제일은행':    'https://www.standardchartered.co.kr/np/kr/pd/loan/list.jsp',
+  '한국씨티은행':  'https://www.citibank.co.kr/CORS/DP/Loan/SMELoanList.do',
+  '씨티은행':      'https://www.citibank.co.kr/CORS/DP/Loan/SMELoanList.do',
+  'KDB산업은행':   'https://www.kdb.co.kr/products/m210000.do',
+  '산업은행':      'https://www.kdb.co.kr/products/m210000.do',
+  '광주은행':      'https://www.kjbank.com/ib20/mnu/FPMLS010000',
+  'JB전북은행':    'https://www.jbbank.co.kr/cms/cont/pr/pr020104',
+  '전북은행':      'https://www.jbbank.co.kr/cms/cont/pr/pr020104',
+  'BNK부산은행':   'https://www.busanbank.co.kr/ib20/mnu/LFMBA0000001',
+  '부산은행':      'https://www.busanbank.co.kr/ib20/mnu/LFMBA0000001',
+  'BNK경남은행':   'https://www.knbank.co.kr/ib20/mnu/LFMBA0000001',
+  '경남은행':      'https://www.knbank.co.kr/ib20/mnu/LFMBA0000001',
+  'DGB대구은행':   'https://www.dgb.co.kr/cms/cont/pr/pr020104',
+  '대구은행':      'https://www.dgb.co.kr/cms/cont/pr/pr020104',
+  '제주은행':      'https://www.jejubank.co.kr/ib20/mnu/LFMBA0000001',
+  '카카오뱅크':    'https://www.kakaobank.com/products/bizLoan',
+  '케이뱅크':      'https://www.kbanknow.com/ib20/mnu/KBMBA0060000',
+  '토스뱅크':      'https://www.tossbank.com/product/loan',
+};
+
+const KFB_PORTAL = 'https://portal.kfb.or.kr/compare/loan_snmindustry.php';
+
 const LOAN_TYPES: Record<string, string> = {
   '1': '보증서담보대출',
   '2': '물적담보대출',
@@ -150,6 +186,7 @@ export async function fetchKfbBusinessLoans(): Promise<LoanProduct[]> {
       institutionType: 'bank' as const,
       productName: `${row.institutionName} ${row.loanTypeName}`,
       source: 'kfb_scrape' as const,
+      sourceUrl: BANK_LOAN_URL[row.institutionName] ?? KFB_PORTAL,
       updatedAt: `${year}-${month}-01`,
       category: 'loan' as const,
       loanTarget: '개인사업자',

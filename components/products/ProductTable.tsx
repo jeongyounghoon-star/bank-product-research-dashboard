@@ -27,6 +27,42 @@ const SOURCE_COLOR: Record<string, string> = {
   crefia_scrape: 'bg-orange-100 text-orange-700',
   manual: 'bg-green-100 text-green-700',
 };
+// 출처별 포털 URL (출처 뱃지 클릭 시)
+const SOURCE_PORTAL_URL: Record<string, string> = {
+  fss_api:       'https://finlife.fss.or.kr/consumer/products/depositProductList.do',
+  kfb_scrape:    'https://portal.kfb.or.kr/compare/loan_snmindustry.php',
+  crefia_scrape: 'https://gongsi.crefia.or.kr/portal/indvBizLoan/indvBizLoanSearch',
+};
+// 기관별 공식 홈페이지 (기관명 클릭 시)
+const INSTITUTION_HOME_URL: Record<string, string> = {
+  'KB국민은행': 'https://www.kbstar.com', '국민은행': 'https://www.kbstar.com',
+  '신한은행': 'https://www.shinhanbank.com',
+  '우리은행': 'https://www.wooribank.com',
+  'KEB하나은행': 'https://www.kebhana.com', '하나은행': 'https://www.kebhana.com',
+  'NH농협은행': 'https://banking.nonghyup.com', '농협은행': 'https://banking.nonghyup.com',
+  'IBK기업은행': 'https://www.ibk.co.kr', '기업은행': 'https://www.ibk.co.kr',
+  'Sh수협은행': 'https://www.suhyup-bank.com', '수협은행': 'https://www.suhyup-bank.com',
+  'SC제일은행': 'https://www.standardchartered.co.kr',
+  '한국씨티은행': 'https://www.citibank.co.kr', '씨티은행': 'https://www.citibank.co.kr',
+  'KDB산업은행': 'https://www.kdb.co.kr', '산업은행': 'https://www.kdb.co.kr',
+  '광주은행': 'https://www.kjbank.com',
+  'JB전북은행': 'https://www.jbbank.co.kr', '전북은행': 'https://www.jbbank.co.kr',
+  'BNK부산은행': 'https://www.busanbank.co.kr', '부산은행': 'https://www.busanbank.co.kr',
+  'BNK경남은행': 'https://www.knbank.co.kr', '경남은행': 'https://www.knbank.co.kr',
+  'DGB대구은행': 'https://www.dgb.co.kr', '대구은행': 'https://www.dgb.co.kr',
+  '제주은행': 'https://www.jejubank.co.kr',
+  '카카오뱅크': 'https://www.kakaobank.com',
+  '케이뱅크': 'https://www.kbanknow.com',
+  '토스뱅크': 'https://www.tossbank.com',
+  'KB캐피탈': 'https://www.kbcapital.co.kr',
+  '신한캐피탈': 'https://www.shinhancapital.com',
+  '우리금융캐피탈': 'https://www.wooricap.com',
+  '현대캐피탈': 'https://www.hyundaicapital.com',
+  '롯데캐피탈': 'https://www.lottecapital.co.kr',
+  '아주캐피탈': 'https://www.ajucapital.co.kr',
+  '메리츠캐피탈': 'https://www.meritzc.co.kr',
+  'JB우리캐피탈': 'https://www.jbwooricap.com',
+};
 const DEPOSIT_TYPE_LABEL: Record<string, string> = {
   fixed_deposit: '정기예금', installment_saving: '정기적금', free_saving: '자유적금',
 };
@@ -129,6 +165,7 @@ export default function ProductTable({ products, type }: Props) {
           const loan = type === 'loan' ? (p as LoanProduct) : null;
           const dep = type === 'deposit' ? (p as DepositProduct) : null;
           const isExpanded = expandedId === p.id;
+          const instHomeUrl = INSTITUTION_HOME_URL[p.institutionName];
           return (
             <div key={p.id} className="bg-white rounded-xl border shadow-sm overflow-hidden">
               <div
@@ -137,8 +174,24 @@ export default function ProductTable({ products, type }: Props) {
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex-1 min-w-0">
-                    <div className="font-semibold text-gray-900 text-sm truncate">{p.institutionName}</div>
-                    <div className="text-xs text-gray-500 mt-0.5 truncate">{p.productName}</div>
+                    {instHomeUrl ? (
+                      <a href={instHomeUrl} target="_blank" rel="noopener noreferrer"
+                        className="font-semibold text-blue-700 text-sm truncate hover:underline block"
+                        onClick={(e) => e.stopPropagation()}>
+                        {p.institutionName}
+                      </a>
+                    ) : (
+                      <div className="font-semibold text-gray-900 text-sm truncate">{p.institutionName}</div>
+                    )}
+                    {p.sourceUrl ? (
+                      <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer"
+                        className="text-xs text-gray-500 mt-0.5 truncate hover:text-blue-600 hover:underline block"
+                        onClick={(e) => e.stopPropagation()}>
+                        {p.productName}
+                      </a>
+                    ) : (
+                      <div className="text-xs text-gray-500 mt-0.5 truncate">{p.productName}</div>
+                    )}
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-blue-700 font-mono font-bold text-sm">
@@ -228,6 +281,7 @@ export default function ProductTable({ products, type }: Props) {
               const dep = type === 'deposit' ? (p as DepositProduct) : null;
               const isExpanded = expandedId === p.id;
               const hasDetail = !!(p.features || loan?.requirements || loan?.loanLimit || loan?.repaymentMethod);
+              const instHomeUrl = INSTITUTION_HOME_URL[p.institutionName];
               return (
                 <>
                   <tr
@@ -235,9 +289,30 @@ export default function ProductTable({ products, type }: Props) {
                     className={`transition-colors cursor-pointer ${isExpanded ? 'bg-amber-50' : 'hover:bg-blue-50'}`}
                     onClick={() => hasDetail && toggleExpand(p.id)}
                   >
-                    <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{p.institutionName}</td>
+                    <td className="px-4 py-3 font-medium whitespace-nowrap">
+                      {instHomeUrl ? (
+                        <a href={instHomeUrl} target="_blank" rel="noopener noreferrer"
+                          className="text-blue-700 hover:underline"
+                          onClick={(e) => e.stopPropagation()}>
+                          {p.institutionName}
+                        </a>
+                      ) : (
+                        <span className="text-gray-900">{p.institutionName}</span>
+                      )}
+                    </td>
                     <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{TYPE_LABEL[p.institutionType]}</td>
-                    <td className="px-4 py-3 text-gray-800">{p.productName}</td>
+                    <td className="px-4 py-3 text-gray-800">
+                      {p.sourceUrl ? (
+                        <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer"
+                          className="hover:text-blue-600 hover:underline flex items-center gap-1 group"
+                          onClick={(e) => e.stopPropagation()}>
+                          {p.productName}
+                          <svg className="w-3 h-3 text-gray-400 group-hover:text-blue-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                          </svg>
+                        </a>
+                      ) : p.productName}
+                    </td>
                     {dep && (
                       <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">
                         {DEPOSIT_TYPE_LABEL[dep.depositType] || dep.depositType}
@@ -270,9 +345,17 @@ export default function ProductTable({ products, type }: Props) {
                       )}
                     </td>
                     <td className="px-4 py-3 text-center whitespace-nowrap">
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${SOURCE_COLOR[p.source] || 'bg-gray-100 text-gray-600'}`}>
-                        {SOURCE_LABEL[p.source] || p.source}
-                      </span>
+                      {SOURCE_PORTAL_URL[p.source] ? (
+                        <a href={SOURCE_PORTAL_URL[p.source]} target="_blank" rel="noopener noreferrer"
+                          className={`px-2 py-0.5 rounded-full text-xs font-medium hover:opacity-80 transition-opacity ${SOURCE_COLOR[p.source] || 'bg-gray-100 text-gray-600'}`}
+                          onClick={(e) => e.stopPropagation()}>
+                          {SOURCE_LABEL[p.source] || p.source}
+                        </a>
+                      ) : (
+                        <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${SOURCE_COLOR[p.source] || 'bg-gray-100 text-gray-600'}`}>
+                          {SOURCE_LABEL[p.source] || p.source}
+                        </span>
+                      )}
                     </td>
                   </tr>
                   {isExpanded && (loan?.requirements || loan?.loanLimit || loan?.repaymentMethod || loan?.loanPeriod) && (

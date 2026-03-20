@@ -118,6 +118,7 @@ export async function fetchCrefiaCapitalLoans(): Promise<LoanProduct[]> {
           institutionType: 'capital' as const,
           productName,
           source: 'crefia_scrape' as const,
+          sourceUrl: item.companyUrl || PAGE_URL,
           updatedAt: new Date().toISOString(),
           category: 'loan' as const,
           loanTarget: item.joinTarget || '개인사업자',
